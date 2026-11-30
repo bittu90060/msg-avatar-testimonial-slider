@@ -3,64 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Voices That Matter | Testimonials</title>
-  <meta name="description" content="Real stories from people who love working with us.">
-  <meta name="author" content="MetaSkillGroup">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <title>Voices That Matter | Testimonial Slider</title>
+  <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Main JavaScript -->
+    <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="page-shell">
-    <section class="testimonial-section" aria-labelledby="section-title">
-      <div class="eyebrow"><span class="eyebrow-line"></span> WORDS FROM OUR COMMUNITY</div>
-      <h1 id="section-title">Good things happen<br><em>when we work together.</em></h1>
-      <p class="section-intro">Don't just take our word for it. Hear it from the people who know us best.</p>
-
-      <div class="testimonial-stage">
-        <div class="quote-mark" aria-hidden="true">
-          <svg viewBox="0 0 120 92" role="presentation">
-            <path d="M8 78V51C8 25 21 10 46 5L52 17C38 22 31 32 30 44H51V78H8Z"></path>
-            <path d="M68 78V51C68 25 81 10 106 5L112 17C98 22 91 32 90 44H111V78H68Z"></path>
-          </svg>
+  <div class="main-page">
+    <main class="topbar">
+      <div class="tital">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          WORDS FROM OUR COMMUNITY
         </div>
+         <h1 id="heading">
+          Good things happen
+          <br />
+          <em>when we work together.</em>
+        </h1>
 
-        <div class="rating" id="rating" aria-label="5 out of 5 stars"></div>
-        <div class="quote-window">
-          <blockquote id="quote-text" class="quote-text" aria-live="polite" aria-atomic="true">
-            The team made a complicated process feel effortless. Every detail was thoughtful, and the result was better than we imagined.
-          </blockquote>
-        </div>
+        <p class="contant">
+          Don't just take our word for it. Hear it from the people who know us
+          best.
+        </p>
 
-        <div class="person-details" aria-live="polite" aria-atomic="true">
-          <h2 id="person-name">Olivia Rhye</h2>
-          <p id="person-company">Founder, Layers</p>
-        </div>
+         <div class="testimonial-stage">
+          <!-- Decorative SVG Quote Marks -->
+          <div class="quote-mark" aria-hidden="true">
+            <svg viewBox="0 0 120 92" role="presentation">
+              <path
+                d="M8 78V51C8 25 21 10 46 5L52 17C38 22 31 32 30 44H51V78H8Z"
+              ></path>
 
-        <div class="slider-controls">
-          <button class="arrow-button" id="prev-button" type="button" aria-label="Previous testimonial">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-          </button>
-          <span class="slide-count"><span id="current-count">01</span><span class="count-divider">/</span>07</span>
-          <button class="arrow-button" id="next-button" type="button" aria-label="Next testimonial">
-            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
+              <path
+                d="M68 78V51C68 25 81 10 106 5L112 17C98 22 91 32 90 44H111V78H68Z"
+              ></path>
+            </svg>
+          </div>
 
-      <nav class="avatar-navigation" id="avatar-navigation" aria-label="Choose a customer testimonial">
-        <!-- Avatar buttons are generated from the testimonials array. -->
-      </nav>
-      <p class="navigation-hint"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Select a face to hear their story</p>
-    </section>
+
+          <div class="testimonial-content">
+  <div class="rating" id="rating"></div>
+
+  <blockquote id="quote-text" class="quote-text">
+    The team made a complicated process feel effortless. Every detail was thoughtful, and the result was better than we imagined.
+  </blockquote>
+
+  <div class="person-details">
+    <h2 id="person-name">Olivia Rhye</h2>
+    <p id="person-company">Founder, Layers</p>
+  </div>
+</div>
+
+<div class="slider-controls">
+  <button class="arrow-button" id="prev-button" type="button">
+    <i class="fa-solid fa-arrow-left"></i>
+  </button>
+
+  <span class="slide-count">
+    <span id="current-count">01</span> / <span id="total-count">07</span>
+  </span>
+
+  <button class="arrow-button" id="next-button" type="button">
+    <i class="fa-solid fa-arrow-right"></i>
+  </button>
+</div>
+
+<nav class="avatar-navigation" id="avatar-navigation"></nav>
+
+<p class="navigation-hint">
+  <i class="fa-solid fa-hand-pointer"></i> Select a face to hear their story
+</p>
+
+
+        
+    </main>
     <footer class="site-footer">
-      <span>MADE WITH CARE</span>
-      <span class="footer-dot" aria-hidden="true"></span>
-      <span>REAL PEOPLE. REAL STORIES.</span>
-    </footer>
-  </main>
-  <script src="script.js"></script>
+  <span>MADE WITH CARE</span>
+  <span class="footer-dot"></span>
+  <span>REAL PEOPLE. REAL STORIES.</span>
+</footer>
+
+  </div>
+  
 </body>
 </html>
