@@ -1,5 +1,8 @@
 
-// 1. Testimonials data
+/* =========================================
+   1. TESTIMONIAL DATA
+========================================= */
+
 const testimonials = [
   {
     name: "Olivia Rhye",
@@ -52,173 +55,421 @@ const testimonials = [
   }
 ];
 
-// 2. Select HTML elements
+
+/* =========================================
+   2. SELECT HTML ELEMENTS
+========================================= */
+
 const quoteText = document.querySelector("#quote-text");
 const personName = document.querySelector("#person-name");
 const personCompany = document.querySelector("#person-company");
+
 const ratingElement = document.querySelector("#rating");
 const avatarNavigation = document.querySelector("#avatar-navigation");
+
 const currentCount = document.querySelector("#current-count");
+const totalCount = document.querySelector("#total-count");
+
 const quoteMark = document.querySelector(".quote-mark");
 
 const prevButton = document.querySelector("#prev-button");
 const nextButton = document.querySelector("#next-button");
+
 const stage = document.querySelector(".testimonial-stage");
 
-// 3. Slider variables
-let activeIndex = 0;
-let autoplayTimer;
-let userInteracted = false;
-let touchStartX = 0;
 
-// 4. Display star ratings
-function showStars(rating) {
-  let stars = "";
+/* =========================================
+   3. CHECK REQUIRED ELEMENTS
+========================================= */
 
-  for (let i = 1; i <= 5; i++) {
-    if (rating >= i) {
-      stars += '<i class="fa-solid fa-star"></i>';
-    } else if (rating >= i - 0.5) {
-      stars += '<i class="fa-solid fa-star-half-stroke"></i>';
-    } else {
-      stars += '<i class="fa-regular fa-star"></i>';
-    }
+const requiredElements = [
+  quoteText,
+  personName,
+  personCompany,
+  ratingElement,
+  avatarNavigation,
+  currentCount,
+  quoteMark,
+  prevButton,
+  nextButton,
+  stage
+];
+
+if (requiredElements.some(element => !element)) {
+  console.error(
+    "Slider could not start. Check the required HTML elements."
+  );
+} else {
+  initializeSlider();
+}
+
+
+/* =========================================
+   4. INITIALIZE SLIDER
+========================================= */
+
+function initializeSlider() {
+
+  let activeIndex = 0;
+
+  let autoplayTimer = null;
+  let transitionTimer = null;
+
+  let userInteracted = false;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  let avatarButtons = [];
+
+  const AUTOPLAY_DELAY = 6000;
+  const TRANSITION_DURATION = 180;
+  const SWIPE_THRESHOLD = 45;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+
+  /* =========================================
+     5. INITIALIZE COUNTER
+  ========================================= */
+
+  if (totalCount) {
+    totalCount.textContent = String(
+      testimonials.length
+    ).padStart(2, "0");
   }
 
-  ratingElement.innerHTML = stars;
-  ratingElement.setAttribute("aria-label", `${rating} out of 5 stars`);
-}
 
-// 5. Create avatar buttons
-function createAvatars() {
-  testimonials.forEach((person, index) => {
-    const button = document.createElement("button");
+  /* =========================================
+     6. DISPLAY STAR RATINGS
+  ========================================= */
 
-    button.className = "avatar-button";
-    button.type = "button";
-    button.setAttribute("aria-label", `Show testimonial from ${person.name}`);
-    button.setAttribute("aria-pressed", index === activeIndex);
+  function showStars(rating) {
 
-    const initials = document.createElement("span");
+    if (
+      typeof rating !== "number" ||
+      rating < 0 ||
+      rating > 5 ||
+      !Number.isInteger(rating * 2)
+    ) {
+      console.error("Invalid testimonial rating:", rating);
+      return;
+    }
 
-    initials.className = "avatar-initials";
-    initials.textContent = person.avatar;
+    let stars = "";
 
-    button.appendChild(initials);
+    for (let i = 1; i <= 5; i++) {
 
-    button.addEventListener("click", () => {
-      stopAutoplay();
-      showTestimonial(index);
+      if (rating >= i) {
+        stars +=
+          '<i class="fa-solid fa-star" aria-hidden="true"></i>';
+      }
+
+      else if (rating >= i - 0.5) {
+        stars +=
+          '<i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i>';
+      }
+
+      else {
+        stars +=
+          '<i class="fa-regular fa-star" aria-hidden="true"></i>';
+      }
+    }
+
+    ratingElement.innerHTML = stars;
+
+    ratingElement.setAttribute("role", "img");
+
+    ratingElement.setAttribute(
+      "aria-label",
+      `${rating} out of 5 stars`
+    );
+  }
+
+
+  /* =========================================
+     7. CREATE AVATAR BUTTONS
+  ========================================= */
+
+  function createAvatars() {
+
+    const fragment = document.createDocumentFragment();
+
+    testimonials.forEach((person, index) => {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "avatar-button";
+
+      button.setAttribute(
+        "aria-label",
+        `Show testimonial from ${person.name}`
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(index === activeIndex)
+      );
+
+      const initials = document.createElement("span");
+
+      initials.className = "avatar-initials";
+      initials.textContent = person.avatar;
+
+      button.appendChild(initials);
+
+      button.addEventListener("click", () => {
+        stopAutoplay();
+        showTestimonial(index);
+      });
+
+      fragment.appendChild(button);
     });
 
-    avatarNavigation.appendChild(button);
-  });
-}
+    avatarNavigation.replaceChildren(fragment);
 
-// 6. Change testimonial
-function showTestimonial(index) {
-  activeIndex = (index + testimonials.length) % testimonials.length;
+    avatarButtons = Array.from(
+      avatarNavigation.querySelectorAll(".avatar-button")
+    );
+  }
 
-  const person = testimonials[activeIndex];
 
-  // Fade out old quote
-  quoteText.classList.add("is-changing");
-  quoteMark.classList.remove("is-drawing");
+  /* =========================================
+     8. UPDATE ACTIVE AVATAR
+  ========================================= */
 
-  setTimeout(() => {
-    // Update customer details
-    quoteText.textContent = person.quote;
-    personName.textContent = person.name;
-    personCompany.textContent = person.company;
+  function updateAvatars() {
 
-    currentCount.textContent = String(activeIndex + 1).padStart(2, "0");
+    avatarButtons.forEach((button, index) => {
 
-    // Update stars
-    showStars(person.rating);
+      const isActive = index === activeIndex;
 
-    // Fade in new quote
-    quoteText.classList.remove("is-changing");
+      button.setAttribute(
+        "aria-pressed",
+        String(isActive)
+      );
 
-    // Animate quotation marks
-    void quoteMark.offsetWidth;
-    quoteMark.classList.add("is-drawing");
-
-    // Update active avatar
-    const buttons = document.querySelectorAll(".avatar-button");
-
-    buttons.forEach((button, i) => {
-      button.setAttribute("aria-pressed", i === activeIndex);
-
-      if (i === activeIndex) {
+      if (isActive) {
         button.scrollIntoView({
-          behavior: "smooth",
+          behavior: reducedMotion.matches ? "auto" : "smooth",
           block: "nearest",
           inline: "center"
         });
       }
     });
-
-  }, 180);
-}
-
-// 7. Previous testimonial
-prevButton.addEventListener("click", () => {
-  stopAutoplay();
-  showTestimonial(activeIndex - 1);
-});
-
-// 8. Next testimonial
-nextButton.addEventListener("click", () => {
-  stopAutoplay();
-  showTestimonial(activeIndex + 1);
-});
-
-// 9. Stop autoplay after user interaction
-function stopAutoplay() {
-  userInteracted = true;
-  clearInterval(autoplayTimer);
-}
-
-// 10. Automatic slider (6 seconds)
-autoplayTimer = setInterval(() => {
-  if (!userInteracted) {
-    showTestimonial(activeIndex + 1);
-  }
-}, 6000);
-
-// 11. Keyboard navigation
-document.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowRight") {
-    stopAutoplay();
-    showTestimonial(activeIndex + 1);
   }
 
-  if (event.key === "ArrowLeft") {
-    stopAutoplay();
-    showTestimonial(activeIndex - 1);
-  }
-});
 
-// 12. Mobile swipe navigation
-stage.addEventListener("touchstart", (event) => {
-  touchStartX = event.changedTouches[0].clientX;
-}, { passive: true });
+  /* =========================================
+     9. CHANGE TESTIMONIAL
+  ========================================= */
 
-stage.addEventListener("touchend", (event) => {
-  const touchEndX = event.changedTouches[0].clientX;
-  const distance = touchStartX - touchEndX;
+  function showTestimonial(index) {
 
-  if (Math.abs(distance) > 45) {
-    stopAutoplay();
+    activeIndex =
+      (index + testimonials.length) % testimonials.length;
 
-    if (distance > 0) {
-      showTestimonial(activeIndex + 1);
+    const person = testimonials[activeIndex];
+
+    clearTimeout(transitionTimer);
+
+    quoteText.classList.add("is-changing");
+    quoteMark.classList.remove("is-drawing");
+
+    function updateContent() {
+
+      quoteText.textContent = person.quote;
+      personName.textContent = person.name;
+      personCompany.textContent = person.company;
+
+      currentCount.textContent = String(
+        activeIndex + 1
+      ).padStart(2, "0");
+
+      showStars(person.rating);
+
+      updateAvatars();
+
+      quoteText.classList.remove("is-changing");
+
+      // Restart quotation mark animation.
+      void quoteMark.offsetWidth;
+
+      quoteMark.classList.add("is-drawing");
+    }
+
+    if (reducedMotion.matches) {
+      updateContent();
     } else {
-      showTestimonial(activeIndex - 1);
+      transitionTimer = setTimeout(
+        updateContent,
+        TRANSITION_DURATION
+      );
     }
   }
-}, { passive: true });
 
-// 13. Start slider
-createAvatars();
-showTestimonial(0);
+
+  /* =========================================
+     10. PREVIOUS TESTIMONIAL
+  ========================================= */
+
+  function showPrevious() {
+
+    stopAutoplay();
+
+    showTestimonial(activeIndex - 1);
+  }
+
+
+  /* =========================================
+     11. NEXT TESTIMONIAL
+  ========================================= */
+
+  function showNext() {
+
+    stopAutoplay();
+
+    showTestimonial(activeIndex + 1);
+  }
+
+  prevButton.addEventListener("click", showPrevious);
+  nextButton.addEventListener("click", showNext);
+
+
+  /* =========================================
+     12. STOP AUTOPLAY
+  ========================================= */
+
+  function stopAutoplay() {
+
+    userInteracted = true;
+
+    clearTimeout(autoplayTimer);
+
+    autoplayTimer = null;
+  }
+
+
+  /* =========================================
+     13. AUTOMATIC SLIDER
+  ========================================= */
+
+  function startAutoplay() {
+
+    if (userInteracted) return;
+
+    clearTimeout(autoplayTimer);
+
+    autoplayTimer = setTimeout(() => {
+
+      showTestimonial(activeIndex + 1);
+
+      startAutoplay();
+
+    }, AUTOPLAY_DELAY);
+  }
+
+
+  /* =========================================
+     14. KEYBOARD NAVIGATION
+  ========================================= */
+
+  document.addEventListener("keydown", (event) => {
+
+    const activeElement = document.activeElement;
+
+    const isTyping =
+      activeElement &&
+      (
+        activeElement.tagName === "INPUT" ||
+        activeElement.tagName === "TEXTAREA" ||
+        activeElement.isContentEditable
+      );
+
+    if (isTyping) return;
+
+    // Keyboard navigation works only inside the slider.
+    if (!stage.contains(activeElement)) return;
+
+    if (event.key === "ArrowRight") {
+
+      event.preventDefault();
+
+      showNext();
+    }
+
+    else if (event.key === "ArrowLeft") {
+
+      event.preventDefault();
+
+      showPrevious();
+    }
+  });
+
+
+  /* =========================================
+     15. MOBILE SWIPE NAVIGATION
+  ========================================= */
+
+  stage.addEventListener(
+    "touchstart",
+    (event) => {
+
+      if (event.touches.length !== 1) return;
+
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+
+    },
+    { passive: true }
+  );
+
+
+  stage.addEventListener(
+    "touchend",
+    (event) => {
+
+      if (event.changedTouches.length !== 1) return;
+
+      const touchEndX = event.changedTouches[0].clientX;
+      const touchEndY = event.changedTouches[0].clientY;
+
+      const distanceX = touchStartX - touchEndX;
+      const distanceY = touchStartY - touchEndY;
+
+      // Ignore vertical scrolling gestures.
+      if (Math.abs(distanceY) > Math.abs(distanceX)) {
+        return;
+      }
+
+      if (Math.abs(distanceX) < SWIPE_THRESHOLD) {
+        return;
+      }
+
+      stopAutoplay();
+
+      if (distanceX > 0) {
+        showTestimonial(activeIndex + 1);
+      } else {
+        showTestimonial(activeIndex - 1);
+      }
+
+    },
+    { passive: true }
+  );
+
+
+  /* =========================================
+     16. START SLIDER
+  ========================================= */
+
+  createAvatars();
+
+  showTestimonial(0);
+
+  startAutoplay();
+
+}
