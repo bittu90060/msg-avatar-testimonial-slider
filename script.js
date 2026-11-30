@@ -1,49 +1,49 @@
 /* 1. Data */
 const testimonials = [
   {
-    name: "Olivia Rhye",
+    name: "Bittu",
     company: "Founder, Layers",
     quote: "The team made a complicated process feel effortless. Every detail was thoughtful, and the result was better than we imagined.",
     rating: 5,
     avatar: "OR"
   },
   {
-    name: "Phoenix Baker",
+    name: "Aashu",
     company: "Product Lead, Circooles",
     quote: "From the first conversation to launch day, everything felt clear and collaborative. We finally have a partner who gets our vision.",
     rating: 4.5,
     avatar: "PB"
   },
   {
-    name: "Lana Steiner",
+    name: "Ajeet",
     company: "Marketing Director, Catalog",
     quote: "They listened closely, challenged our assumptions in the best way, and delivered work that made an immediate difference.",
     rating: 5,
     avatar: "LS"
   },
   {
-    name: "Demi Wilkinson",
+    name: "Mayank",
     company: "Co-founder, Quotient",
     quote: "A genuinely lovely experience. The communication was excellent, the craft was exceptional, and we always felt in safe hands.",
     rating: 5,
     avatar: "DW"
   },
   {
-    name: "Candice Wu",
+    name: "Piyush",
     company: "Design Manager, Sisyphus",
     quote: "The result feels unmistakably us, only sharper. Our customers noticed the difference straight away.",
     rating: 4,
     avatar: "CW"
   },
   {
-    name: "Natali Craig",
+    name: "Ankit",
     company: "CEO, Klaviyo",
     quote: "Thoughtful people, smart ideas, and a process that respected our time. I would recommend them without hesitation.",
     rating: 5,
     avatar: "NC"
   },
   {
-    name: "Drew Cano",
+    name: "Mohit",
     company: "Creative Director, Quotient",
     quote: "They brought energy and care to every stage. It felt less like hiring a service and more like adding a brilliant team.",
     rating: 4.5,
