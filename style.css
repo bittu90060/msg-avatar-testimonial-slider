@@ -1,5 +1,4 @@
 
-/* 1. Colors and basic settings */
 :root {
   --dark: #20231f;
   --gray: #777d75;
@@ -8,6 +7,7 @@
   --green: #c5ef65;
   --green-dark: #8ab62e;
   --border: #e6e9e1;
+
   --font: "Inter", sans-serif;
   --heading-font: "Lora", serif;
 }
@@ -18,14 +18,23 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
+  min-width: 320px;
   background: var(--background);
   color: var(--dark);
   font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 2. Main layout */
-.page-shell {
+button {
+  font: inherit;
+}
+
+.main-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -33,22 +42,22 @@ body {
   padding: 60px 20px;
 }
 
-.testimonial-section {
+.topbar {
   width: 100%;
   max-width: 900px;
   margin: auto;
   text-align: center;
 }
 
-/* 3. Heading */
-.eyebrow {
+.tital {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
+
   color: var(--gray);
   font-size: 11px;
-  font-weight: bold;
+  font-weight: 700;
   letter-spacing: 2px;
 }
 
@@ -69,7 +78,7 @@ h1 em {
   font-family: var(--heading-font);
 }
 
-.section-intro {
+.contant {
   max-width: 480px;
   margin: auto;
   color: var(--gray);
@@ -77,7 +86,6 @@ h1 em {
   line-height: 1.8;
 }
 
-/* 4. Testimonial card */
 .testimonial-stage {
   position: relative;
   width: 100%;
@@ -85,14 +93,14 @@ h1 em {
   min-height: 380px;
   margin: 40px auto 25px;
   padding: 50px;
+  overflow: hidden;
+
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 25px;
-  box-shadow: 0 15px 50px rgba(0,0,0,0.06);
-  overflow: hidden;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.06);
 }
 
-/* 5. Animated quotation marks */
 .quote-mark {
   width: 65px;
   height: 50px;
@@ -102,18 +110,21 @@ h1 em {
 .quote-mark svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .quote-mark path {
   fill: none;
   stroke: var(--green-dark);
   stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 260;
   stroke-dashoffset: 260;
 }
 
 .quote-mark.is-drawing path {
-  animation: draw 0.7s forwards;
+  animation: draw 0.7s ease forwards;
 }
 
 @keyframes draw {
@@ -122,29 +133,27 @@ h1 em {
   }
 }
 
-/* 6. Star rating */
+.testimonial-content {
+  text-align: center;
+}
+
 .rating {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 5px;
   margin-bottom: 20px;
   color: #e4a936;
   font-size: 15px;
 }
 
-/* 7. Testimonial text */
-.quote-window {
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-}
-
 .quote-text {
   max-width: 620px;
+  margin: auto;
   font-family: var(--heading-font);
   font-size: clamp(19px, 2.5vw, 27px);
   line-height: 1.6;
-  transition: 0.3s;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .quote-text.is-changing {
@@ -152,13 +161,13 @@ h1 em {
   transform: translateY(12px);
 }
 
-/* 8. Customer information */
 .person-details {
   margin-top: 20px;
 }
 
 .person-details h2 {
   font-size: 14px;
+  font-weight: 700;
 }
 
 .person-details p {
@@ -167,31 +176,47 @@ h1 em {
   font-size: 12px;
 }
 
-/* 9. Previous and next buttons */
 .slider-controls {
   position: absolute;
   right: 25px;
   bottom: 20px;
+
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
 .arrow-button {
+  display: grid;
+  place-items: center;
+
   width: 35px;
   height: 35px;
+
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: white;
+  background: var(--white);
+  color: var(--dark);
+
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.3s ease, transform 0.3s ease;
 }
 
 .arrow-button:hover {
   background: var(--green);
+  transform: scale(1.08);
 }
 
-/* 10. Avatar navigation */
+.arrow-button:active {
+  transform: scale(0.95);
+}
+
+.slide-count {
+  color: var(--gray);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .avatar-navigation {
   display: flex;
   justify-content: center;
@@ -202,27 +227,35 @@ h1 em {
 }
 
 .avatar-button {
+  flex: 0 0 auto;
   width: 55px;
   height: 55px;
   padding: 3px;
+
   border: 2px solid transparent;
   border-radius: 50%;
   background: transparent;
+
   cursor: pointer;
   opacity: 0.6;
-  transition: 0.3s;
+
+  transition: opacity 0.3s ease, transform 0.3s ease,
+    border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .avatar-initials {
   display: grid;
   place-items: center;
+
   width: 100%;
   height: 100%;
+
   border-radius: 50%;
   background: #e7efda;
   color: #52683a;
+
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .avatar-button:nth-child(2n) .avatar-initials {
@@ -241,14 +274,18 @@ h1 em {
 }
 
 .avatar-button[aria-pressed="true"] {
-  width: 68px;
-  height: 68px;
   opacity: 1;
   border-color: var(--green-dark);
-  box-shadow: 0 0 0 5px rgba(197,239,101,0.3);
+  box-shadow: 0 0 0 5px rgba(197, 239, 101, 0.3);
+  transform: scale(1.15);
 }
 
-/* 11. Footer */
+.arrow-button:focus-visible,
+.avatar-button:focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 4px;
+}
+
 .navigation-hint {
   margin-top: 10px;
   color: var(--gray);
@@ -257,24 +294,27 @@ h1 em {
 
 .site-footer {
   display: flex;
+  justify-content: center;
+  align-items: center;
   gap: 10px;
   margin-top: 45px;
+
   color: #a3a99d;
   font-size: 9px;
   letter-spacing: 2px;
+  text-align: center;
 }
 
 .footer-dot {
   width: 4px;
   height: 4px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--green-dark);
 }
 
-/* 12. Mobile responsive design */
 @media (max-width: 767px) {
-
-  .page-shell {
+  .main-page {
     padding: 40px 15px;
   }
 
@@ -283,8 +323,8 @@ h1 em {
     padding: 40px 20px 75px;
   }
 
-  .quote-window {
-    min-height: 165px;
+  .quote-text {
+    font-size: clamp(19px, 5vw, 24px);
   }
 
   .slider-controls {
@@ -296,14 +336,50 @@ h1 em {
     justify-content: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .avatar-navigation::-webkit-scrollbar {
+    display: none;
   }
 
   .avatar-button {
-    flex-shrink: 0;
     scroll-snap-align: center;
   }
 
   .site-footer {
     margin-top: 30px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .main-page {
+    padding: 30px 12px;
+  }
+
+  .testimonial-stage {
+    padding: 35px 16px 75px;
+  }
+
+  .tital {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .avatar-navigation {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
