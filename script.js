@@ -1,8 +1,4 @@
-
-/* =========================================
-   1. TESTIMONIAL DATA
-========================================= */
-
+/* 1. Data */
 const testimonials = [
   {
     name: "Olivia Rhye",
@@ -55,421 +51,100 @@ const testimonials = [
   }
 ];
 
-
-/* =========================================
-   2. SELECT HTML ELEMENTS
-========================================= */
-
+/* 2. Elements */
 const quoteText = document.querySelector("#quote-text");
 const personName = document.querySelector("#person-name");
 const personCompany = document.querySelector("#person-company");
-
-const ratingElement = document.querySelector("#rating");
-const avatarNavigation = document.querySelector("#avatar-navigation");
-
+const ratingEl = document.querySelector("#rating");
+const avatarNav = document.querySelector("#avatar-navigation");
 const currentCount = document.querySelector("#current-count");
 const totalCount = document.querySelector("#total-count");
-
 const quoteMark = document.querySelector(".quote-mark");
-
-const prevButton = document.querySelector("#prev-button");
-const nextButton = document.querySelector("#next-button");
-
-const stage = document.querySelector(".testimonial-stage");
-
-
-/* =========================================
-   3. CHECK REQUIRED ELEMENTS
-========================================= */
-
-const requiredElements = [
-  quoteText,
-  personName,
-  personCompany,
-  ratingElement,
-  avatarNavigation,
-  currentCount,
-  quoteMark,
-  prevButton,
-  nextButton,
-  stage
-];
-
-if (requiredElements.some(element => !element)) {
-  console.error(
-    "Slider could not start. Check the required HTML elements."
-  );
-} else {
-  initializeSlider();
-}
-
-
-/* =========================================
-   4. INITIALIZE SLIDER
-========================================= */
-
-function initializeSlider() {
-
-  let activeIndex = 0;
-
-  let autoplayTimer = null;
-  let transitionTimer = null;
-
-  let userInteracted = false;
-
-  let touchStartX = 0;
-  let touchStartY = 0;
-
-  let avatarButtons = [];
-
-  const AUTOPLAY_DELAY = 6000;
-  const TRANSITION_DURATION = 180;
-  const SWIPE_THRESHOLD = 45;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
-
-
-  /* =========================================
-     5. INITIALIZE COUNTER
-  ========================================= */
-
-  if (totalCount) {
-    totalCount.textContent = String(
-      testimonials.length
-    ).padStart(2, "0");
-  }
-
-
-  /* =========================================
-     6. DISPLAY STAR RATINGS
-  ========================================= */
-
-  function showStars(rating) {
-
-    if (
-      typeof rating !== "number" ||
-      rating < 0 ||
-      rating > 5 ||
-      !Number.isInteger(rating * 2)
-    ) {
-      console.error("Invalid testimonial rating:", rating);
-      return;
-    }
-
-    let stars = "";
-
-    for (let i = 1; i <= 5; i++) {
-
-      if (rating >= i) {
-        stars +=
-          '<i class="fa-solid fa-star" aria-hidden="true"></i>';
-      }
-
-      else if (rating >= i - 0.5) {
-        stars +=
-          '<i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i>';
-      }
-
-      else {
-        stars +=
-          '<i class="fa-regular fa-star" aria-hidden="true"></i>';
-      }
-    }
-
-    ratingElement.innerHTML = stars;
-
-    ratingElement.setAttribute("role", "img");
-
-    ratingElement.setAttribute(
-      "aria-label",
-      `${rating} out of 5 stars`
-    );
-  }
-
-
-  /* =========================================
-     7. CREATE AVATAR BUTTONS
-  ========================================= */
-
-  function createAvatars() {
-
-    const fragment = document.createDocumentFragment();
-
-    testimonials.forEach((person, index) => {
-
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "avatar-button";
-
-      button.setAttribute(
-        "aria-label",
-        `Show testimonial from ${person.name}`
-      );
-
-      button.setAttribute(
-        "aria-pressed",
-        String(index === activeIndex)
-      );
-
-      const initials = document.createElement("span");
-
-      initials.className = "avatar-initials";
-      initials.textContent = person.avatar;
-
-      button.appendChild(initials);
-
-      button.addEventListener("click", () => {
-        stopAutoplay();
-        showTestimonial(index);
-      });
-
-      fragment.appendChild(button);
-    });
-
-    avatarNavigation.replaceChildren(fragment);
-
-    avatarButtons = Array.from(
-      avatarNavigation.querySelectorAll(".avatar-button")
-    );
-  }
-
-
-  /* =========================================
-     8. UPDATE ACTIVE AVATAR
-  ========================================= */
-
-  function updateAvatars() {
-
-    avatarButtons.forEach((button, index) => {
-
-      const isActive = index === activeIndex;
-
-      button.setAttribute(
-        "aria-pressed",
-        String(isActive)
-      );
-
-      if (isActive) {
-        button.scrollIntoView({
-          behavior: reducedMotion.matches ? "auto" : "smooth",
-          block: "nearest",
-          inline: "center"
-        });
-      }
-    });
-  }
-
-
-  /* =========================================
-     9. CHANGE TESTIMONIAL
-  ========================================= */
-
-  function showTestimonial(index) {
-
-    activeIndex =
-      (index + testimonials.length) % testimonials.length;
-
-    const person = testimonials[activeIndex];
-
-    clearTimeout(transitionTimer);
-
-    quoteText.classList.add("is-changing");
-    quoteMark.classList.remove("is-drawing");
-
-    function updateContent() {
-
-      quoteText.textContent = person.quote;
-      personName.textContent = person.name;
-      personCompany.textContent = person.company;
-
-      currentCount.textContent = String(
-        activeIndex + 1
-      ).padStart(2, "0");
-
-      showStars(person.rating);
-
-      updateAvatars();
-
-      quoteText.classList.remove("is-changing");
-
-      // Restart quotation mark animation.
-      void quoteMark.offsetWidth;
-
-      quoteMark.classList.add("is-drawing");
-    }
-
-    if (reducedMotion.matches) {
-      updateContent();
+const prevBtn = document.querySelector("#prev-button");
+const nextBtn = document.querySelector("#next-button");
+
+let activeIndex = 0;
+let autoplayTimer;
+
+/* 3. Render Stars */
+function renderStars(rating) {
+  let html = "";
+  for (let i = 1; i <= 5; i++) {
+    if (rating >= i) {
+      html += '<i class="fa-solid fa-star"></i>';
+    } else if (rating >= i - 0.5) {
+      html += '<i class="fa-solid fa-star-half-stroke"></i>';
     } else {
-      transitionTimer = setTimeout(
-        updateContent,
-        TRANSITION_DURATION
-      );
+      html += '<i class="fa-regular fa-star"></i>';
     }
   }
-
-
-  /* =========================================
-     10. PREVIOUS TESTIMONIAL
-  ========================================= */
-
-  function showPrevious() {
-
-    stopAutoplay();
-
-    showTestimonial(activeIndex - 1);
-  }
-
-
-  /* =========================================
-     11. NEXT TESTIMONIAL
-  ========================================= */
-
-  function showNext() {
-
-    stopAutoplay();
-
-    showTestimonial(activeIndex + 1);
-  }
-
-  prevButton.addEventListener("click", showPrevious);
-  nextButton.addEventListener("click", showNext);
-
-
-  /* =========================================
-     12. STOP AUTOPLAY
-  ========================================= */
-
-  function stopAutoplay() {
-
-    userInteracted = true;
-
-    clearTimeout(autoplayTimer);
-
-    autoplayTimer = null;
-  }
-
-
-  /* =========================================
-     13. AUTOMATIC SLIDER
-  ========================================= */
-
-  function startAutoplay() {
-
-    if (userInteracted) return;
-
-    clearTimeout(autoplayTimer);
-
-    autoplayTimer = setTimeout(() => {
-
-      showTestimonial(activeIndex + 1);
-
-      startAutoplay();
-
-    }, AUTOPLAY_DELAY);
-  }
-
-
-  /* =========================================
-     14. KEYBOARD NAVIGATION
-  ========================================= */
-
-  document.addEventListener("keydown", (event) => {
-
-    const activeElement = document.activeElement;
-
-    const isTyping =
-      activeElement &&
-      (
-        activeElement.tagName === "INPUT" ||
-        activeElement.tagName === "TEXTAREA" ||
-        activeElement.isContentEditable
-      );
-
-    if (isTyping) return;
-
-    // Keyboard navigation works only inside the slider.
-    if (!stage.contains(activeElement)) return;
-
-    if (event.key === "ArrowRight") {
-
-      event.preventDefault();
-
-      showNext();
-    }
-
-    else if (event.key === "ArrowLeft") {
-
-      event.preventDefault();
-
-      showPrevious();
-    }
-  });
-
-
-  /* =========================================
-     15. MOBILE SWIPE NAVIGATION
-  ========================================= */
-
-  stage.addEventListener(
-    "touchstart",
-    (event) => {
-
-      if (event.touches.length !== 1) return;
-
-      touchStartX = event.touches[0].clientX;
-      touchStartY = event.touches[0].clientY;
-
-    },
-    { passive: true }
-  );
-
-
-  stage.addEventListener(
-    "touchend",
-    (event) => {
-
-      if (event.changedTouches.length !== 1) return;
-
-      const touchEndX = event.changedTouches[0].clientX;
-      const touchEndY = event.changedTouches[0].clientY;
-
-      const distanceX = touchStartX - touchEndX;
-      const distanceY = touchStartY - touchEndY;
-
-      // Ignore vertical scrolling gestures.
-      if (Math.abs(distanceY) > Math.abs(distanceX)) {
-        return;
-      }
-
-      if (Math.abs(distanceX) < SWIPE_THRESHOLD) {
-        return;
-      }
-
-      stopAutoplay();
-
-      if (distanceX > 0) {
-        showTestimonial(activeIndex + 1);
-      } else {
-        showTestimonial(activeIndex - 1);
-      }
-
-    },
-    { passive: true }
-  );
-
-
-  /* =========================================
-     16. START SLIDER
-  ========================================= */
-
-  createAvatars();
-
-  showTestimonial(0);
-
-  startAutoplay();
-
+  ratingEl.innerHTML = html;
 }
+
+/* 4. Create Avatar Buttons */
+function createAvatars() {
+  avatarNav.innerHTML = testimonials
+    .map(
+      (person, index) => `
+      <button type="button" class="avatar-button" aria-pressed="${index === 0}">
+        <span class="avatar-initials">${person.avatar}</span>
+      </button>`
+    )
+    .join("");
+
+  avatarNav.querySelectorAll(".avatar-button").forEach((btn, index) => {
+    btn.addEventListener("click", () => {
+      stopAutoplay();
+      showSlide(index);
+    });
+  });
+}
+
+/* 5. Update Slide */
+function showSlide(index) {
+  activeIndex = (index + testimonials.length) % testimonials.length;
+  const item = testimonials[activeIndex];
+
+  quoteText.classList.add("is-changing");
+  quoteMark.classList.remove("is-drawing");
+
+  setTimeout(() => {
+    quoteText.textContent = item.quote;
+    personName.textContent = item.name;
+    personCompany.textContent = item.company;
+    currentCount.textContent = String(activeIndex + 1).padStart(2, "0");
+
+    renderStars(item.rating);
+
+    // Update active avatar button
+    avatarNav.querySelectorAll(".avatar-button").forEach((btn, i) => {
+      btn.setAttribute("aria-pressed", i === activeIndex);
+    });
+
+    // Restart animations
+    quoteText.classList.remove("is-changing");
+    void quoteMark.offsetWidth;
+    quoteMark.classList.add("is-drawing");
+  }, 180);
+}
+
+/* 6. Controls & Autoplay */
+function stopAutoplay() {
+  clearInterval(autoplayTimer);
+}
+
+prevBtn.addEventListener("click", () => {
+  stopAutoplay();
+  showSlide(activeIndex - 1);
+});
+
+nextBtn.addEventListener("click", () => {
+  stopAutoplay();
+  showSlide(activeIndex + 1);
+});
+
+/* 7. Start Slider */
+totalCount.textContent = String(testimonials.length).padStart(2, "0");
+createAvatars();
+showSlide(0);
+autoplayTimer = setInterval(() => showSlide(activeIndex + 1), 6000);
